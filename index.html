@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🧬 Генетический конструктор человека</title>
+<style>
+  :root{
+    --bg:#f0fdf6;
+    --bg2:#e6fbf0;
+    --panel:#ffffff;
+    --panel2:#f4fdf9;
+    --accent:#10b981;
+    --accent-dark:#059669;
+    --accent2:#34d399;
+    --accent3:#6ee7b7;
+    --accent-soft:#d1fae5;
+    --text:#064e3b;
+    --text-soft:#065f46;
+    --muted:#6b9080;
+    --border:#c7ece0;
+    --shadow:rgba(16,185,129,.12);
+    --danger:#dc2626;
+    --danger-bg:#fef2f2;
+    --gold:#f59e0b;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:'Segoe UI',system-ui,sans-serif;
+    background:var(--bg);
+    color:var(--text); min-height:100vh; line-height:1.6;
+    position:relative;
+    background-image:
+      radial-gradient(circle at 10% 15%, rgba(52,211,153,.12), transparent 35%),
+      radial-gradient(circle at 90% 85%, rgba(110,231,183,.14), transparent 40%);
+  }
+  body::before{
+    content:''; position:fixed; inset:0; pointer-events:none; z-index:0;
+    background-image:
+      radial-gradient(circle, rgba(16,185,129,.06) 1.5px, transparent 1.5px),
+      radial-gradient(circle, rgba(52,211,153,.05) 1px, transparent 1px);
+    background-size:60px 60px, 30px 30px;
+    background-position:0 0, 15px 15px;
+  }
+  header{
+    text-align:center; padding:40px 20px 30px; position:relative;
+    background:linear-gradient(135deg,#ecfdf5,#d1fae5);
+    border-bottom:2px solid var(--border);
+    overflow:hidden;
+  }
+  header::before{
+    content:''; position:absolute; inset:0;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Cpath d='M10 10 Q40 20 40 40 T70 70' stroke='%2310b981' stroke-width='1' fill='none' opacity='0.12'/%3E%3C/svg%3E");
+    opacity:.5;
+  }
+  .header-content{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:20px;flex-wrap:wrap}
+  .dna-hero{width:70px;height:70px;animation:float 3s ease-in-out infinite}
+  @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+  header h1{
+    font-size:2.3rem; letter-spacing:.3px;
+    background:linear-gradient(90deg,#059669,#10b981,#34d399);
+    -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+    text-align:center;
+  }
+  header p{color:var(--text-soft);margin-top:8px;font-size:1.05rem;position:relative;z-index:1}
+  nav{
+    display:flex; justify-content:center; gap:10px; flex-wrap:wrap;
+    padding:16px; position:sticky; top:0; z-index:20;
+    background:rgba(255,255,255,.85); backdrop-filter:blur(12px);
+    border-bottom:1px solid var(--border);
+    box-shadow:0 2px 12px rgba(16,185,129,.06);
+  }
+  nav button{
+    background:var(--panel); color:var(--text-soft);
+    border:1.5px solid var(--border);
+    padding:10px 18px; border-radius:12px; cursor:pointer;
+    font-size:.93rem; font-weight:500; transition:.25s;
+    display:flex; align-items:center; gap:7px;
+    box-shadow:0 1px 4px rgba(16,185,129,.05);
+  }
+  nav button:hover{
+    border-color:var(--accent); color:var(--accent-dark);
+    box-shadow:0 3px 12px var(--shadow);
+    transform:translateY(-1px);
+  }
+  nav button.active{
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+    color:#fff; font-weight:700; border-color:transparent;
+    box-shadow:0 4px 14px var(--shadow);
+  }
+  nav button svg{width:18px;height:18px;flex-shrink:0}
+  main{max-width:1150px;margin:0 auto;padding:30px 20px 80px;position:relative;z-index:1}
+  section{display:none;animation:fade .35s ease}
+  section.active{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  h2{
+    font-size:1.7rem; margin-bottom:20px; color:var(--accent-dark);
+    display:flex; align-items:center; gap:12px;
+  }
+  h2::before{
+    content:''; width:5px; height:24px; border-radius:3px;
+    background:linear-gradient(180deg,var(--accent),var(--accent2));
+  }
+  h3{font-size:1.15rem;margin:20px 0 12px;color:var(--text-soft);display:flex;align-items:center;gap:8px}
+  .card{
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:16px; padding:22px; margin-bottom:18px;
+    box-shadow:0 4px 20px rgba(16,185,129,.07);
+    transition:.25s;
+  }
+  .card:hover{box-shadow:0 6px 26px var(--shadow);border-color:var(--accent3)}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  @media(max-width:760px){.grid2{grid-template-columns:1fr}}
+  label{display:block;font-size:.85rem;color:var(--muted);margin-bottom:6px;font-weight:500}
+  select,input[type=text],input[type=number]{
+    width:100%; padding:11px; border-radius:10px;
+    background:var(--panel2); color:var(--text);
+    border:1.5px solid var(--border); font-size:.95rem;
+    transition:.2s; font-family:inherit;
+  }
+  select:focus,input:focus{
+    outline:none; border-color:var(--accent);
+    background:#fff;
+    box-shadow:0 0 0 3px rgba(16,185,129,.12);
+  }
+  .btn{
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+    color:#fff; font-weight:700; border:none;
+    padding:12px 26px; border-radius:12px; cursor:pointer;
+    font-size:1rem; margin-top:12px; transition:.25s;
+    box-shadow:0 4px 14px var(--shadow);
+    font-family:inherit;
+  }
+  .btn:hover{
+    transform:translateY(-2px);
+    box-shadow:0 8px 22px rgba(16,185,129,.28);
+  }
+  .btn:active{transform:translateY(0)}
+  .punnett{display:grid;gap:5px;margin:16px 0;justify-content:center}
+  .cell{
+    width:74px;height:74px; display:flex; align-items:center; justify-content:center;
+    border-radius:10px; font-weight:600; font-size:.95rem;
+    background:var(--panel2); border:1.5px solid var(--border);
+    color:var(--text-soft);
+  }
+  .cell.head{background:var(--accent-soft);color:var(--accent-dark);font-size:.85rem;font-weight:700}
+  .cell.result{
+    background:linear-gradient(135deg,#ecfdf5,#d1fae5);
+    color:var(--text); box-shadow:inset 0 0 8px rgba(16,185,129,.1);
+    border-color:var(--accent3);
+  }
+  .cell sup, .badge sup, .freq sup, .term sup, .scheme sup, details sup,
+  .trait-card sup, .disease-card sup, .question-text sup, .option sup,
+  .feedback sup, .cell sup{
+    font-size:.72em; font-weight:700;
+  }
+  .freq{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+  .freq span{
+    background:var(--accent-soft); border:1px solid var(--accent3);
+    padding:8px 15px; border-radius:20px; font-size:.9rem;
+    color:var(--text-soft);
+  }
+  .freq b{color:var(--accent-dark)}
+  details{
+    background:var(--panel2); border:1px solid var(--border);
+    border-radius:12px; padding:15px 20px; margin-bottom:12px;
+    transition:.2s;
+  }
+  details[open]{border-color:var(--accent3);box-shadow:0 2px 10px var(--shadow)}
+  details summary{
+    cursor:pointer; font-weight:600; color:var(--accent-dark);
+    list-style:none; user-select:none; font-size:1rem;
+  }
+  details summary::before{content:'▸ ';color:var(--accent);transition:.2s;display:inline-block}
+  details[open] summary::before{content:'▾ '}
+  details p{margin-top:10px;color:var(--text-soft);font-size:.93rem}
+  .term{
+    padding:14px 18px; border-left:4px solid var(--accent);
+    background:linear-gradient(90deg,rgba(16,185,129,.07),transparent);
+    margin-bottom:10px; border-radius:0 12px 12px 0;
+  }
+  .term b{color:var(--accent-dark)}
+  .term small{color:var(--muted);display:block;margin-top:5px;font-size:.88rem}
+  .badge{
+    display:inline-block;
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+    color:#fff; padding:3px 11px; border-radius:20px;
+    font-size:.75rem; font-weight:700; margin:0 3px;
+    box-shadow:0 2px 6px var(--shadow);
+  }
+  .trait-card{
+    background:var(--panel);
+    border:1px solid var(--border); border-radius:14px;
+    padding:20px; margin-bottom:16px; transition:.25s;
+    position:relative; overflow:hidden;
+    display:flex; gap:18px; align-items:flex-start;
+  }
+  .trait-card::before{
+    content:''; position:absolute; top:0; left:0; right:0; height:3px;
+    background:linear-gradient(90deg,var(--accent),var(--accent2),var(--accent3));
+  }
+  .trait-card:hover{border-color:var(--accent);transform:translateY(-2px);box-shadow:0 6px 22px var(--shadow)}
+  .trait-icon{
+    width:56px;height:56px;flex-shrink:0;
+    background:linear-gradient(135deg,var(--accent-soft),#ecfdf5);
+    border-radius:14px; padding:10px;
+    display:flex;align-items:center;justify-content:center;
+    box-shadow:inset 0 0 0 1px var(--border);
+  }
+  .trait-content{flex:1}
+  .trait-card h4{color:var(--accent-dark);margin-bottom:8px;font-size:1.08rem}
+  .trait-card p{font-size:.92rem;color:var(--text-soft)}
+  .scheme{
+    font-family:'Courier New',monospace; background:#ecfdf5;
+    padding:13px 16px; border-radius:10px; margin:12px 0;
+    color:var(--accent-dark); font-size:.88rem; overflow-x:auto;
+    border:1px solid var(--border); line-height:1.7;
+    white-space:pre-wrap;
+  }
+  .warning{
+    background:var(--danger-bg);
+    border:1px solid #fecaca; color:#991b1b;
+    padding:14px 18px; border-radius:12px; font-size:.9rem;
+    margin-top:14px;
+  }
+  .info-box{
+    background:linear-gradient(135deg,#ecfdf5,#d1fae5);
+    border:1px solid var(--accent3); border-left:4px solid var(--accent);
+    padding:14px 18px; border-radius:0 12px 12px 0;
+    margin:14px 0; font-size:.92rem; color:var(--text-soft);
+  }
+  .disease-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
+  .disease-card{
+    background:linear-gradient(145deg,#fff5f5,#fef2f2);
+    border:1.5px solid #fecaca; border-radius:14px;
+    padding:18px; transition:.25s; position:relative;
+    overflow:hidden;
+  }
+  .disease-card::before{
+    content:''; position:absolute; top:0; left:0; right:0; height:3px;
+    background:linear-gradient(90deg,var(--danger),#f87171);
+  }
+  .disease-card:hover{border-color:var(--danger);box-shadow:0 6px 20px rgba(220,38,38,.15);transform:translateY(-2px)}
+  .disease-head{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+  .disease-icon{
+    width:44px;height:44px;flex-shrink:0;
+    background:linear-gradient(135deg,#fee2e2,#fecaca);
+    border-radius:10px; padding:8px;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .disease-card h4{color:#991b1b;font-size:1.05rem}
+  .disease-card p{font-size:.88rem;color:#7f1d1d;margin-bottom:8px}
+  .disease-card .scheme{background:#fff;color:#991b1b;border-color:#fecaca}
+  .quiz-progress{
+    display:flex; justify-content:space-between; align-items:center;
+    margin-bottom:16px; padding:12px 18px;
+    background:var(--accent-soft); border-radius:12px;
+    border:1px solid var(--accent3); color:var(--text-soft);
+  }
+  .quiz-progress b{color:var(--accent-dark);font-size:1.1rem}
+  .question-text{font-size:1.05rem;color:var(--text);margin-bottom:14px;line-height:1.7;font-weight:500}
+  .options{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+  .option{
+    background:var(--panel2); border:1.5px solid var(--border);
+    padding:13px 18px; border-radius:10px; cursor:pointer;
+    transition:.2s; text-align:left; color:var(--text);
+    font-size:.95rem; font-family:inherit;
+  }
+  .option:hover{border-color:var(--accent);background:var(--accent-soft)}
+  .option.correct{border-color:#16a34a;background:#dcfce7;color:#14532d;font-weight:600}
+  .option.wrong{border-color:var(--danger);background:#fee2e2;color:#7f1d1d}
+  .option:disabled{cursor:not-allowed}
+  .feedback{
+    margin-top:14px; padding:14px 18px; border-radius:10px;
+    font-size:.93rem; display:none;
+  }
+  .feedback.show{display:block}
+  .feedback.correct{background:#dcfce7;border:1px solid #16a34a;color:#14532d}
+  .feedback.wrong{background:#fee2e2;border:1px solid var(--danger);color:#7f1d1d}
+  .score-box{
+    text-align:center; padding:30px;
+    background:linear-gradient(135deg,#ecfdf5,#d1fae5);
+    border:2px solid var(--accent3); border-radius:16px;
+    box-shadow:0 8px 30px var(--shadow);
+  }
+  .score-box h3{font-size:1.5rem;color:var(--accent-dark);justify-content:center}
+  .score-box .score{font-size:3rem;font-weight:800;color:var(--accent-dark);margin:10px 0}
+  .section-intro{color:var(--muted);margin-bottom:18px;font-size:.98rem}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-content">
+    <svg class="dna-hero" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="dnaGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#059669"/>
+          <stop offset="50%" stop-color="#10b981"/>
+          <stop offset="100%" stop-color="#34d399"/>
+        </linearGradient>
+      </defs>
+      <path d="M30 10 Q50 25 30 40 T30 70 T30 95" stroke="url(#dnaGrad)" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <path d="M70 10 Q50 25 70 40 T70 70 T70 95" stroke="url(#dnaGrad)" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <line x1="35" y1="20" x2="65" y2="20" stroke="#10b981" stroke-width="2.5" stroke-linecap="round"/>
+      <line x1="35" y1="35" x2="65" y2="35" stroke="#34d399" stroke-width="2.5" stroke-linecap="round"/>
+      <line x1="35" y1="50" x2="65" y2="50" stroke="#10b981" stroke-width="2.5" stroke-linecap="round"/>
+      <line x1="35" y1="65" x2="65" y2="65" stroke="#34d399" stroke-width="2.5" stroke-linecap="round"/>
+      <line x1="35" y1="80" x2="65" y2="80" stroke="#10b981" stroke-width="2.5" stroke-linecap="round"/>
+    </svg>
+    <div>
+      <h1>Генетический конструктор человека</h1>
+      <p>Интерактивная лаборатория · наследование · тренажёр ЕГЭ</p>
+    </div>
+  </div>
+</header>
+
+<nav>
+  <button class="active" data-tab="lab">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3v6l-5 8a2 2 0 002 3h12a2 2 0 002-3l-5-8V3M8 3h8M7 14h10"/></svg>
+    Лаборатория
+  </button>
+  <button data-tab="traits">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>
+    Признаки
+  </button>
+  <button data-tab="ref">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 016.5 17H20V3H6.5A2.5 2.5 0 004 5.5v14zM4 19.5A2.5 2.5 0 006.5 22H20v-5H6.5A2.5 2.5 0 004 19.5z"/></svg>
+    Справочник
+  </button>
+  <button data-tab="quiz">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+    Тренажёр ЕГЭ
+  </button>
+</nav>
+
+<main>
+
+<!-- ========== РАЗДЕЛ 1: ЛАБОРАТОРИЯ ========== -->
+<section id="lab" class="active">
+  <h2>Генетическая лаборатория</h2>
+  <p class="section-intro">Выберите признак и генотипы родителей — система построит решётку Пеннета и рассчитает вероятности.</p>
+
+  <div class="card">
+    <label>Какой ген скрещиваем?</label>
+    <select id="geneSelect">
+      <option value="eyes">👁️ Цвет глаз (B — карие, b — голубые)</option>
+      <option value="blood">🩸 Группа крови (ABO)</option>
+      <option value="rh">🩸 Резус-фактор (Rh+ / Rh−)</option>
+      <option value="hair">💇 Цвет волос (D — тёмные, d — светлые)</option>
+      <option value="lactose">🥛 Усвоение лактозы (L — есть, l — нет)</option>
+      <option value="cf">🫁 Муковисцидоз (F — норма, f — болезнь)</option>
+      <option value="pku">🧠 Фенилкетонурия (P — норма, p — болезнь)</option>
+      <option value="sca">🩸 Серповидноклеточная анемия (A — норма, a — болезнь)</option>
+    </select>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h3>
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a4 4 0 014-4h8a4 4 0 014 4v2"/></svg>
+        Генотип отца
+      </h3>
+      <select id="fatherGeno"></select>
+    </div>
+    <div class="card">
+      <h3>
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a4 4 0 014-4h8a4 4 0 014 4v2"/></svg>
+        Генотип матери
+      </h3>
+      <select id="motherGeno"></select>
+    </div>
+  </div>
+
+  <button class="btn" id="crossBtn">⚡ Скрестить</button>
+
+  <div id="resultArea"></div>
+
+  <h2 style="margin-top:40px">🧬 Рецессивные заболевания</h2>
+  <p class="section-intro">Наследуются по аутосомно-рецессивному или X-сцепленному типу. Больной ребёнок рождается, когда оба родителя — носители (гетерозиготы).</p>
+
+  <div class="disease-grid">
+    <div class="disease-card">
+      <div class="disease-head">
+        <div class="disease-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2"><path d="M12 2C8 6 6 10 6 14a6 6 0 0012 0c0-4-2-8-6-12z"/><path d="M9 17c1-2 2-3 3-3s2 1 3 3"/></svg>
+        </div>
+        <h4>Муковисцидоз</h4>
+      </div>
+      <p>Аутосомно-рецессивное. Поражает лёгкие и ЖКТ.</p>
+      <div class="scheme">Ff × Ff → 25% ff (болен)</div>
+      <p style="font-size:.83rem;margin-top:6px">Носители Ff здоровы, но передают аллель.</p>
+    </div>
+
+    <div class="disease-card">
+      <div class="disease-head">
+        <div class="disease-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2"><path d="M12 4a4 4 0 00-4 4c0 2 1 3 1 5s-1 3-1 5a4 4 0 008 0c0-2-1-3-1-5s1-3 1-5a4 4 0 00-4-4z"/><path d="M9 10h6M9 14h6"/></svg>
+        </div>
+        <h4>Фенилкетонурия</h4>
+      </div>
+      <p>Нарушение обмена фенилаланина. Аутосомно-рецессивное.</p>
+      <div class="scheme">Pp × Pp → 25% pp (болен)</div>
+      <p style="font-size:.83rem;margin-top:6px">Требует пожизненной диеты без фенилаланина.</p>
+    </div>
+
+    <div class="disease-card">
+      <div class="disease-head">
+        <div class="disease-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2"><path d="M12 21s-7-4.5-7-11a5 5 0 0110-1 5 5 0 0110 1c0 6.5-7 11-7 11h-6z" transform="rotate(-90 12 12)"/></svg>
+        </div>
+        <h4>Серповидноклеточная анемия</h4>
+      </div>
+      <p>Аутосомно-рецессивное. Изменённый гемоглобин S.</p>
+      <div class="scheme">Aa × Aa → 25% aa (болен)
+Гетерозиготы Aa — устойчивы к малярии</div>
+    </div>
+
+    <div class="disease-card">
+      <div class="disease-head">
+        <div class="disease-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2"><path d="M12 2v20M2 12h20"/><circle cx="12" cy="12" r="9"/><path d="M8 8l8 8"/></svg>
+        </div>
+        <h4>Гемофилия (X-сцепленная)</h4>
+      </div>
+      <p>Сцеплена с X-хромосомой. Болеют преимущественно мужчины.</p>
+      <div class="scheme">X^H X^h × X^H Y →
+50% сыновей здоровы, 50% — гемофилики
+Дочери — носители</div>
+    </div>
+  </div>
+
+  <div class="info-box">
+    💡 <b>Совет:</b> попробуйте в лаборатории выбрать «Муковисцидоз» и скрестить Ff × Ff — увидите классическое расщепление 3:1 и вероятность 25% рождения больного ребёнка.
+  </div>
+</section>
+
+<!-- ========== РАЗДЕЛ 2: ПРИЗНАКИ ========== -->
+<section id="traits">
+  <h2>Наследственные признаки</h2>
+
+  <div class="trait-card">
+    <div class="trait-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="4" fill="#10b981" fill-opacity="0.3"/><circle cx="12" cy="12" r="2" fill="#059669"/></svg>
+    </div>
+    <div class="trait-content">
+      <h4>Пигментация глаз</h4>
+      <p>Упрощённая модель: карий цвет (B) доминирует над голубым (b).</p>
+      <div class="scheme">B — карие · b — голубые
+BB, Bb → карие глаза
+bb → голубые глаза</div>
+      <p>⚠️ В реальности цвет глаз — <b>полигенный</b> признак (гены OCA2, HERC2, SLC24A4). Возможны зелёные, серые, янтарные оттенки.</p>
+    </div>
+  </div>
+
+  <div class="trait-card">
+    <div class="trait-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2"><path d="M12 2c-3 4-6 8-6 12a6 6 0 0012 0c0-4-3-8-6-12z" fill="#ef4444" fill-opacity="0.25"/><path d="M12 6c-1.5 3-3 5-3 8a3 3 0 006 0c0-3-1.5-5-3-8z" fill="#dc2626" fill-opacity="0.5"/></svg>
+    </div>
+    <div class="trait-content">
+      <h4>Группы крови (ABO)</h4>
+      <p>Три аллеля: I<sup>A</sup>, I<sup>B</sup>, i. I<sup>A</sup> и I<sup>B</sup> кодоминантны, оба доминируют над i.</p>
+      <div class="scheme">I^A I^A, I^A i  → II (A)
+I^B I^B, I^B i  → III (B)
+I^A I^B         → IV (AB)
+i i             → I (0)</div>
+      <p>Резус-фактор наследуется отдельно: Rh+ (D) доминирует над Rh− (d).</p>
+    </div>
+  </div>
+
+  <div class="trait-card">
+    <div class="trait-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2"><path d="M4 20c0-6 4-10 8-10s8 4 8 10"/><path d="M8 14c0-2 2-4 4-4s4 2 4 4" fill="#059669" fill-opacity="0.2"/></svg>
+    </div>
+    <div class="trait-content">
+      <h4>Цвет волос</h4>
+      <p>Упрощённо: тёмные волосы (D) доминируют над светлыми (d).</p>
+      <div class="scheme">DD, Dd → тёмные
+dd → светлые</div>
+      <p>Реально контролируется десятками генов (MC1R, HERC2). У темноволосых родителей может родиться блондин.</p>
+    </div>
+  </div>
+
+  <div class="trait-card">
+    <div class="trait-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2"><path d="M8 2h8l1 8a5 5 0 01-10 0l1-8z"/><path d="M9 10c0 2 1 3 3 3s3-1 3-3" fill="#10b981" fill-opacity="0.3"/></svg>
+    </div>
+    <div class="trait-content">
+      <h4>Усвоение лактозы</h4>
+      <p>Персистенция лактазы (L) — доминантный признак, непереносимость (l) — рецессивный.</p>
+      <div class="scheme">LL, Ll → усвоение лактозы
+ll → лактазная недостаточность</div>
+    </div>
+  </div>
+
+  <div class="trait-card">
+    <div class="trait-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2"><path d="M6 8c0-2 2-4 6-4s6 2 6 4c0 3-2 6-6 6s-6-3-6-6z"/><path d="M8 14c0 2 2 4 4 4s4-2 4-4"/></svg>
+    </div>
+    <div class="trait-content">
+      <h4>Приросшая мочка уха</h4>
+      <p>Приросшая мочка (E) доминирует над свободной (e).</p>
+      <div class="scheme">EE, Ee → приросшая
+ee → свободная</div>
+    </div>
+  </div>
+
+  <div class="trait-card">
+    <div class="trait-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2"><path d="M12 4c-4 0-6 3-6 6v6c0 2 2 4 6 4s6-2 6-4v-6c0-3-2-6-6-6z"/><path d="M12 8v6" stroke-width="3"/></svg>
+    </div>
+    <div class="trait-content">
+      <h4>Складывание языка в трубочку</h4>
+      <p>Способность (T) доминирует над неспособностью (t).</p>
+      <div class="scheme">TT, Tt → умеет
+tt → не умеет</div>
+    </div>
+  </div>
+
+  <div class="warning">
+    ⚠️ <b>Важно:</b> модель упрощена для учебных целей. Реальное наследование большинства признаков полигенно. Сайт не заменяет генетическую консультацию.
+  </div>
+</section>
+
+<!-- ========== РАЗДЕЛ 3: СПРАВОЧНИК ========== -->
+<section id="ref">
+  <h2>Генетический справочник</h2>
+
+  <h3>📖 Основные термины</h3>
+  <div class="term"><b>Ген</b> — участок ДНК, кодирующий признак.<small>Единица наследственности.</small></div>
+  <div class="term"><b>Аллель</b> — вариант одного гена.<small>B и b — аллели гена цвета глаз.</small></div>
+  <div class="term"><b>Генотип</b> — совокупность аллелей организма.<small>Записывается буквами: Bb, I<sup>A</sup>i.</small></div>
+  <div class="term"><b>Фенотип</b> — внешнее проявление признака.<small>Карие глаза, II группа крови.</small></div>
+  <div class="term"><b>Доминантный аллель</b> — проявляется даже в одной копии.<small>Обозначается заглавной буквой.</small></div>
+  <div class="term"><b>Рецессивный аллель</b> — проявляется только в двух копиях.<small>Обозначается строчной буквой.</small></div>
+  <div class="term"><b>Гомозигота</b> — одинаковые аллели (BB или bb).</div>
+  <div class="term"><b>Гетерозигота</b> — разные аллели (Bb).</div>
+  <div class="term"><b>Кодоминирование</b> — оба аллеля проявляются одновременно.<small>I<sup>A</sup>I<sup>B</sup> → IV группа крови.</small></div>
+  <div class="term"><b>Неполное доминирование</b> — промежуточный фенотип.<small>Красные × белые → розовые.</small></div>
+  <div class="term"><b>Гамета</b> — половая клетка с одинарным набором хромосом.</div>
+  <div class="term"><b>Сцепленное наследование</b> — гены в одной хромосоме наследуются вместе.</div>
+
+  <h3>🧮 Законы Менделя</h3>
+  <details open>
+    <summary>Первый закон — единообразие гибридов F₁</summary>
+    <p>При скрещивании гомозигот по разным аллелям (AA × aa) всё потомство F₁ гетерозиготно (Aa) и единообразно по фенотипу.</p>
+    <div class="scheme">AA × aa → 100% Aa</div>
+  </details>
+  <details>
+    <summary>Второй закон — расщепление</summary>
+    <p>При скрещивании гетерозигот (Aa × Aa) в F₂ расщепление по фенотипу 3:1, по генотипу 1:2:1.</p>
+    <div class="scheme">Aa × Aa → 3A : 1a (фенотип)
+→ 1AA : 2Aa : 1aa (генотип)</div>
+  </details>
+  <details>
+    <summary>Третий закон — независимое наследование</summary>
+    <p>Гены из разных пар хромосом наследуются независимо. Расщепление в F₂ — 9:3:3:1.</p>
+    <div class="scheme">AaBb × AaBb → 9:3:3:1</div>
+  </details>
+
+  <h3>🧮 Решётка Пеннета</h3>
+  <details open>
+    <summary>Что это и как строится?</summary>
+    <p>Таблица для определения возможных генотипов потомства. По вертикали — гаметы одного родителя, по горизонтали — другого.</p>
+    <div class="scheme">Пример: Bb × Bb
+
+      B      b
+B  |  BB  |  Bb  |
+b  |  Bb  |  bb  |
+
+Результат: 3 карих : 1 голубой</div>
+  </details>
+  <details>
+    <summary>Как считать вероятности?</summary>
+    <p>Каждая ячейка — равновероятный исход (25% при 2×2). Сложите ячейки с одинаковым фенотипом и разделите на общее число ячеек.</p>
+  </details>
+
+  <h3>🧬 Типы наследования</h3>
+  <details>
+    <summary>Аутосомно-доминантное</summary>
+    <p>Признак проявляется у гетерозигот. Больной родитель (Aa) передаёт признак с вероятностью 50%. Примеры: полидактилия, ахондроплазия.</p>
+  </details>
+  <details>
+    <summary>Аутосомно-рецессивное</summary>
+    <p>Признак проявляется только у гомозигот (aa). Родители-носители (Aa) здоровы. Вероятность больного ребёнка — 25%. Примеры: муковисцидоз, ФКУ.</p>
+  </details>
+  <details>
+    <summary>X-сцепленное рецессивное</summary>
+    <p>Ген в X-хромосоме. Болеют преимущественно мужчины (X<sup>a</sup> Y). Мать-носительница X<sup>A</sup> X<sup>a</sup> передаёт аллель 50% сыновей. Пример: гемофилия, дальтонизм.</p>
+  </details>
+  <details>
+    <summary>X-сцепленное доминантное</summary>
+    <p>Болеют и мужчины, и женщины. Больной отец передаёт признак всем дочерям. Пример: витамин-D-резистентный рахит.</p>
+  </details>
+
+  <h3>📝 Примеры задач</h3>
+  <details>
+    <summary>Задача 1: группа крови</summary>
+    <p>У отца II группа (I<sup>A</sup>i), у матери III (I<sup>B</sup>i). Какие группы возможны у детей?</p>
+    <div class="scheme">Гаметы отца: I^A, i
+Гаметы матери: I^B, i
+Потомство: I^A I^B (IV), I^A i (II), I^B i (III), i i (I)
+→ Все 4 группы с вероятностью 25% каждая</div>
+  </details>
+  <details>
+    <summary>Задача 2: цвет глаз</summary>
+    <p>Оба родителя кареглазые гетерозиготы (Bb). Вероятность голубоглазого ребёнка?</p>
+    <div class="scheme">Bb × Bb → BB (25%), Bb (50%), bb (25%)
+Голубые глаза (bb) — 25%</div>
+  </details>
+  <details>
+    <summary>Задача 3: резус-конфликт</summary>
+    <p>Мать Rh− (dd), отец Rh+ гетерозигота (Dd). Вероятность Rh+ ребёнка?</p>
+    <div class="scheme">dd × Dd → Dd (50%), dd (50%)
+Rh+ ребёнок — 50%</div>
+  </details>
+</section>
+
+<!-- ========== РАЗДЕЛ 4: ТРЕНАЖЁР ЕГЭ ========== -->
+<section id="quiz">
+  <h2>Тренажёр генетических задач (ЕГЭ)</h2>
+  <p class="section-intro">Проверь себя: 6 задач формата ЕГЭ по генетике. Выбери ответ — система проверит и объяснит.</p>
+
+  <div class="quiz-progress">
+    <span>Вопрос <b id="qNum">1</b> из <b id="qTotal">6</b></span>
+    <span>Счёт: <b id="score">0</b></span>
+  </div>
+
+  <div class="card" id="quizCard">
+    <div class="question-text" id="questionText"></div>
+    <div class="options" id="options"></div>
+    <div class="feedback" id="feedback"></div>
+    <button class="btn" id="nextBtn" style="display:none">Следующий вопрос →</button>
+  </div>
+
+  <div id="quizResult"></div>
+</section>
+
+</main>
+
+<script>
+// ---------- Красивые степени: I^A -> I<sup>A</sup> ----------
+function sup(str){
+  return String(str).replace(/\^([A-Za-z0-9]+)/g, '<sup>$1</sup>');
+}
+
+// ---------- Навигация ----------
+document.querySelectorAll('nav button').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('section').forEach(s=>s.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(btn.dataset.tab).classList.add('active');
+    window.scrollTo({top:0,behavior:'smooth'});
+  });
+});
+
+// ---------- Данные генов ----------
+const GENES = {
+  eyes: { name:'Цвет глаз', genotypes:[
+    {g:'BB', label:'BB (карие, гомозигота)', phenotype:'Карие глаза'},
+    {g:'Bb', label:'Bb (карие, гетерозигота)', phenotype:'Карие глаза'},
+    {g:'bb', label:'bb (голубые)', phenotype:'Голубые глаза'}]},
+  blood: { name:'Группа крови (ABO)', genotypes:[
+    {g:'I^A I^A', label:'I^A I^A — II (A)', phenotype:'II группа (A)'},
+    {g:'I^A i',   label:'I^A i — II (A)',   phenotype:'II группа (A)'},
+    {g:'I^B I^B', label:'I^B I^B — III (B)',phenotype:'III группа (B)'},
+    {g:'I^B i',   label:'I^B i — III (B)',  phenotype:'III группа (B)'},
+    {g:'I^A I^B', label:'I^A I^B — IV (AB)',phenotype:'IV группа (AB)'},
+    {g:'i i',     label:'i i — I (0)',      phenotype:'I группа (0)'}]},
+  rh: { name:'Резус-фактор', genotypes:[
+    {g:'DD', label:'DD (Rh+)', phenotype:'Rh+'},
+    {g:'Dd', label:'Dd (Rh+)', phenotype:'Rh+'},
+    {g:'dd', label:'dd (Rh−)', phenotype:'Rh−'}]},
+  hair: { name:'Цвет волос', genotypes:[
+    {g:'DD', label:'DD (тёмные)', phenotype:'Тёмные волосы'},
+    {g:'Dd', label:'Dd (тёмные)', phenotype:'Тёмные волосы'},
+    {g:'dd', label:'dd (светлые)', phenotype:'Светлые волосы'}]},
+  lactose: { name:'Усвоение лактозы', genotypes:[
+    {g:'LL', label:'LL (усвоение)', phenotype:'Усвоение лактозы'},
+    {g:'Ll', label:'Ll (усвоение)', phenotype:'Усвоение лактозы'},
+    {g:'ll', label:'ll (непереносимость)', phenotype:'Лактазная недостаточность'}]},
+  cf: { name:'Муковисцидоз', genotypes:[
+    {g:'FF', label:'FF (здоров, гомозигота)', phenotype:'Здоров'},
+    {g:'Ff', label:'Ff (здоров, носитель)', phenotype:'Здоров (носитель)'},
+    {g:'ff', label:'ff (болен)', phenotype:'Муковисцидоз'}]},
+  pku: { name:'Фенилкетонурия', genotypes:[
+    {g:'PP', label:'PP (здоров, гомозигота)', phenotype:'Здоров'},
+    {g:'Pp', label:'Pp (здоров, носитель)', phenotype:'Здоров (носитель)'},
+    {g:'pp', label:'pp (болен)', phenotype:'Фенилкетонурия'}]},
+  sca: { name:'Серповидноклеточная анемия', genotypes:[
+    {g:'AA', label:'AA (здоров)', phenotype:'Здоров'},
+    {g:'Aa', label:'Aa (носитель)', phenotype:'Здоров (носитель)'},
+    {g:'aa', label:'aa (болен)', phenotype:'Серповидноклеточная анемия'}]}
+};
+
+function getGametes(geno){
+  if(geno.includes(' ')) return geno.split(' ').filter(x=>x);
+  return geno.split('');
+}
+function normalize(gen){
+  const parts = gen.includes(' ') ? gen.split(' ') : gen.split('');
+  return parts.sort().join(' ');
+}
+function getPhenotype(geno, geneKey){
+  const gene = GENES[geneKey];
+  const norm = normalize(geno);
+  for(const item of gene.genotypes){
+    if(normalize(item.g) === norm) return item.phenotype;
+  }
+  return 'неизвестно';
+}
+
+const geneSelect = document.getElementById('geneSelect');
+const fatherGeno = document.getElementById('fatherGeno');
+const motherGeno = document.getElementById('motherGeno');
+
+function fillGenotypes(){
+  const gene = GENES[geneSelect.value];
+  const opts = gene.genotypes
+    .map(x => `<option value="${x.g}">${sup(x.label)}</option>`)
+    .join('');
+  fatherGeno.innerHTML = opts;
+  motherGeno.innerHTML = opts;
+}
+fillGenotypes();
+geneSelect.addEventListener('change', fillGenotypes);
+
+document.getElementById('crossBtn').addEventListener('click', ()=>{
+  const geneKey = geneSelect.value;
+  const fGeno = fatherGeno.value;
+  const mGeno = motherGeno.value;
+  const fGamU = [...new Set(getGametes(fGeno))];
+  const mGamU = [...new Set(getGametes(mGeno))];
+
+  let html = '<div class="card"><h3>Решётка Пеннета</h3>';
+  html += `<p style="color:var(--muted);font-size:.9rem;margin-bottom:12px">
+    Отец: <b>${sup(fGeno)}</b> → ${fGamU.map(g=>`<span class="badge">${sup(g)}</span>`).join('')}<br>
+    Мать: <b>${sup(mGeno)}</b> → ${mGamU.map(g=>`<span class="badge">${sup(g)}</span>`).join('')}
+  </p>`;
+
+  const size = fGamU.length + 1;
+  html += `<div class="punnett" style="grid-template-columns:repeat(${size},74px)">`;
+  html += `<div class="cell head">♂\\♀</div>`;
+  mGamU.forEach(g=> html += `<div class="cell head">${sup(g)}</div>`);
+  fGamU.forEach(fg=>{
+    html += `<div class="cell head">${sup(fg)}</div>`;
+    mGamU.forEach(mg=>{
+      let childGeno = geneKey === 'blood'
+        ? [fg, mg].sort().join(' ')
+        : [fg, mg].sort().join('');
+      html += `<div class="cell result">${sup(childGeno)}</div>`;
+    });
+  });
+  html += '</div>';
+
+  const counts = {};
+  const total = fGamU.length * mGamU.length;
+  fGamU.forEach(fg=>{
+    mGamU.forEach(mg=>{
+      let childGeno = geneKey === 'blood'
+        ? [fg, mg].sort().join(' ')
+        : [fg, mg].sort().join('');
+      const pheno = getPhenotype(childGeno, geneKey);
+      counts[pheno] = (counts[pheno] || 0) + 1;
+    });
+  });
+
+  html += `<h3>Вероятности фенотипов потомства</h3><div class="freq">`;
+  Object.entries(counts).sort((a,b)=>b[1]-a[1]).forEach(([pheno, cnt])=>{
+    const pct = Math.round(cnt/total*100);
+    html += `<span>${sup(pheno)} — <b>${pct}%</b> (${cnt}/${total})</span>`;
+  });
+  html += '</div>';
+
+  html += `<details style="margin-top:16px">
+    <summary>Что означает результат?</summary>
+    <p>Каждая ячейка — равновероятный исход. Всего исходов: ${total}. Проценты показывают вероятность рождения ребёнка с данным фенотипом.</p>
+  </details></div>`;
+
+  document.getElementById('resultArea').innerHTML = html;
+});
+
+// ---------- ТРЕНАЖЁР ЕГЭ ----------
+const QUIZ = [
+  {q:"У человека карий цвет глаз (B) доминирует над голубым (b). Кареглазый мужчина, гетерозиготный по этому признаку, женился на голубоглазой женщине. Какова вероятность рождения голубоглазого ребёнка?",
+   options:["0%","25%","50%","75%"],correct:2,
+   explain:"Bb × bb → Bb (50%, карие) и bb (50%, голубые). Вероятность голубоглазого ребёнка — 50%."},
+  {q:"У отца II группа крови (I^A i), у матери III группа (I^B i). Какие группы крови возможны у детей?",
+   options:["Только II и III","Только I и IV","Все четыре группы (I, II, III, IV)","Только IV"],correct:2,
+   explain:"Гаметы отца: I^A, i; матери: I^B, i. Потомство: I^A I^B (IV), I^A i (II), I^B i (III), i i (I). Все 4 группы с вероятностью 25% каждая."},
+  {q:"Муковисцидоз наследуется по аутосомно-рецессивному типу. Оба родителя — гетерозиготные носители (Ff). Какова вероятность рождения больного ребёнка?",
+   options:["0%","25%","50%","75%"],correct:1,
+   explain:"Ff × Ff → FF (25%, здоров), Ff (50%, здоровый носитель), ff (25%, болен). Вероятность больного ребёнка — 25%."},
+  {q:"У человека гемофилия — рецессивный признак, сцепленный с X-хромосомой. Мать — носительница (X^H X^h), отец здоров (X^H Y). Какова вероятность рождения сына-гемофилика?",
+   options:["0%","25%","50%","100%"],correct:2,
+   explain:"Сыновья получают X-хромосому только от матери. Половина сыновей получит X^h и будет больна гемофилией. Вероятность среди сыновей — 50%."},
+  {q:"У человека серповидноклеточная анемия — аутосомно-рецессивный признак. Гетерозиготы (Aa) устойчивы к малярии. Какое расщепление по фенотипу будет при скрещивании двух гетерозигот?",
+   options:["3 : 1 (здоровые : больные)","1 : 2 : 1 по фенотипу","Все потомство больно","Все потомство здорово"],correct:0,
+   explain:"Aa × Aa → AA (здоров), Aa (здоровый носитель, устойчив к малярии), aa (болен). По фенотипу: 3 здоровых : 1 больной."},
+  {q:"У человека тёмные волосы (D) доминируют над светлыми (d). У темноволосых родителей родился светловолосый ребёнок. Каковы генотипы родителей?",
+   options:["DD × DD","DD × Dd","Dd × Dd","Dd × dd"],correct:2,
+   explain:"Светловолосый ребёнок имеет генотип dd. Значит, оба родителя должны нести аллель d. Так как они темноволосые, их генотип — Dd. Dd × Dd → dd (25%)."}
+];
+
+let currentQ = 0, score = 0, answered = false;
+
+function renderQuestion(){
+  const q = QUIZ[currentQ];
+  document.getElementById('qNum').textContent = currentQ + 1;
+  document.getElementById('qTotal').textContent = QUIZ.length;
+  document.getElementById('score').textContent = score;
+  // innerHTML + sup() — чтобы степени отображались
+  document.getElementById('questionText').innerHTML = sup(q.q);
+
+  const optsEl = document.getElementById('options');
+  optsEl.innerHTML = '';
+  q.options.forEach((opt, idx)=>{
+    const btn = document.createElement('button');
+    btn.className = 'option';
+    btn.innerHTML = sup(opt);
+    btn.addEventListener('click', ()=> selectAnswer(idx, btn));
+    optsEl.appendChild(btn);
+  });
+
+  document.getElementById('feedback').className = 'feedback';
+  document.getElementById('feedback').innerHTML = '';
+  document.getElementById('nextBtn').style.display = 'none';
+  answered = false;
+}
+
+function selectAnswer(idx, btn){
+  if(answered) return;
+  answered = true;
+  const q = QUIZ[currentQ];
+  const allOpts = document.querySelectorAll('#options .option');
+  allOpts.forEach(o=>o.disabled = true);
+  const fb = document.getElementById('feedback');
+
+  if(idx === q.correct){
+    btn.classList.add('correct');
+    score++;
+    fb.className = 'feedback show correct';
+    fb.innerHTML = `✅ <b>Верно!</b> ${sup(q.explain)}`;
+  } else {
+    btn.classList.add('wrong');
+    allOpts[q.correct].classList.add('correct');
+    fb.className = 'feedback show wrong';
+    fb.innerHTML = `❌ <b>Неверно.</b> ${sup(q.explain)}`;
+  }
+  document.getElementById('score').textContent = score;
+  document.getElementById('nextBtn').style.display = 'inline-block';
+}
+
+document.getElementById('nextBtn').addEventListener('click', ()=>{
+  currentQ++;
+  if(currentQ < QUIZ.length){ renderQuestion(); } else { showResult(); }
+});
+
+function showResult(){
+  const pct = Math.round(score / QUIZ.length * 100);
+  let msg = '';
+  if(pct === 100) msg = '🏆 Идеально! Ты готов к ЕГЭ по генетике!';
+  else if(pct >= 80) msg = '🌟 Отличный результат! Немного повтори — и будет 100%.';
+  else if(pct >= 60) msg = '👍 Хорошо! Обрати внимание на темы с ошибками.';
+  else if(pct >= 40) msg = '📚 Есть над чем поработать. Загляни в справочник.';
+  else msg = '💪 Не сдавайся! Повтори законы Менделя и попробуй снова.';
+
+  document.getElementById('quizCard').style.display = 'none';
+  document.getElementById('quizResult').innerHTML = `
+    <div class="score-box">
+      <h3>Результат</h3>
+      <div class="score">${score} / ${QUIZ.length}</div>
+      <p style="color:var(--muted);margin-bottom:12px">${pct}% правильных ответов</p>
+      <p style="color:var(--accent-dark);font-size:1.05rem;margin-bottom:18px;font-weight:600">${msg}</p>
+      <button class="btn" onclick="restartQuiz()">🔄 Пройти снова</button>
+    </div>
+  `;
+}
+
+function restartQuiz(){
+  currentQ = 0; score = 0; answered = false;
+  document.getElementById('quizCard').style.display = 'block';
+  document.getElementById('quizResult').innerHTML = '';
+  renderQuestion();
+}
+
+renderQuestion();
+
+// ---------- Автоконвертация всех ^ в <sup> по всему документу ----------
+// Проходим по элементам, где может быть запись со степенью
+document.querySelectorAll(
+  '.scheme, .term small, details p, .trait-card p, .disease-card p, .info-box, .warning'
+).forEach(el=>{
+  // Не трогаем уже готовые <sup> (у них внутри нет ^)
+  el.innerHTML = sup(el.innerHTML);
+});
+</script>
+</body>
+</html>
